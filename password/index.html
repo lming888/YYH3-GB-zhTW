@@ -49,6 +49,20 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var
 .c.kana b{font-size:1.7rem;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
 .c i{font-style:normal;font-size:.62rem;font-weight:600;color:var(--x-fg,var(--mut));white-space:nowrap}
 @media (max-width:480px){.c{min-width:1.15em}.c .gl{width:16px;height:16px}.c b{font-size:1.45rem}.c.kana b{font-size:1.3rem}.c i{font-size:.55rem}.chars{column-gap:.35em}}
+/* alphanumeric rows (.an): 14 equal flexible cells (5/5/4 groups) that fill the card; glyph and text scale with the cell; a cell is capped at 56px */
+.chars.an{--cmin:17px;gap:4px clamp(8px,2.4vw,18px);justify-content:center}
+:lang(ja) .chars.an,:lang(en) .chars.an{--cmin:21px}
+.an .grp{flex:5 0 calc(5*var(--cmin) + 4px);max-width:calc(5*56px + 8px)}
+.an .grp:last-child{flex:4 0 calc(4*var(--cmin) + 3px);max-width:calc(4*56px + 6px)}
+.an .c{flex:1 1 0;min-width:var(--cmin);max-width:56px;container-type:inline-size}
+.an .c .gl{width:100%;height:auto;aspect-ratio:1;width:round(down,100%,8px)}
+.an .c b{font-size:clamp(1.35rem,110cqw,3rem)}
+.an .c i{font-size:clamp(8px,44cqw,11.5px)}
+:lang(ja) .an .c i,:lang(en) .an .c i{font-size:clamp(7px,31cqw,11.5px)}
+@media (max-width:480px){.an .grp{gap:1px}}
+/* too narrow for one line: keep the 5/5/4 grouping and wrap, with fixed-size cells so every line looks the same (ja/en labels are wider than zh) */
+@media (max-width:330px){.an .grp,.an .grp:last-child{flex:0 0 auto}.an .c{flex:0 0 20px;max-width:none}}
+@media (max-width:384px){:lang(ja) .an .grp,:lang(en) .an .grp,:lang(ja) .an .grp:last-child,:lang(en) .an .grp:last-child{flex:0 0 auto}:lang(ja) .an .c,:lang(en) .an .c{flex:0 0 28px;max-width:none}}
 .z{position:relative;display:inline-block;line-height:1;font-family:"Helvetica Neue",Arial,"Segoe UI",Roboto,sans-serif;font-variant-numeric:normal;font-feature-settings:"zero" 0}
 .z::after{content:"";position:absolute;left:50%;top:50%;width:.88em;height:0;margin-left:-.44em;border-top:.1em solid currentColor;transform:translateY(-50%) rotate(-62deg)}
 .hint{font-size:.78rem;color:var(--mut)}
@@ -524,7 +538,7 @@ function card(id, title, pw, kana, primary) {
   return '<div class="pw' + (primary ? ' primary' : '') + '"><div class="pwhead"><h3>' + esc(title) + '</h3>' +
     '<span><button type="button" class="' + (primary ? 'pri' : '') + '" data-copy="' + esc(pw) + '">' + esc(t('copy')) +
     '</button><span class="copied" id="cp' + id + '" hidden>' + esc(t('copied')) + '</span></span></div>' +
-    '<div class="chars" aria-label="' + esc(pw) + '">' + chars + '</div>' +
+    '<div class="chars' + (kana ? '' : ' an') + '" aria-label="' + esc(pw) + '">' + chars + '</div>' +
     '<details' + (primary ? ' open' : '') + '><summary>' + esc(t('kbTitle')) + '</summary><p class="note">' + esc(t('kbHint')) +
     '</p>' + (kana ? '' : '<p class="note">' + esc(t('kbGlyph')) + ' ' + esc(t('kbEnd')) + '</p>') + keyboard(pw, kana) + '</details></div>';
 }
@@ -565,7 +579,7 @@ function runDecode() {
   }
   var h = '<p class="okc">' + esc(t('okValid')) + '</p>';
   if (r.progress < 1 || r.progress > MAX_PROGRESS) h += '<p class="err">' + esc(t('warnProgress', { n: r.progress })) + '</p>';
-  h += '<table><tr class="wrap"><th colspan="2">' + esc(t('asAlnum')) + '</th></tr><tr class="wrap"><td colspan="2"><div class="chars" aria-label="' + esc(r.alnum) + '">' + charRow(r.alnum, false) + '</div></td></tr>' +
+  h += '<table><tr class="wrap"><th colspan="2">' + esc(t('asAlnum')) + '</th></tr><tr class="wrap"><td colspan="2"><div class="chars an" aria-label="' + esc(r.alnum) + '">' + charRow(r.alnum, false) + '</div></td></tr>' +
     '<tr><th>' + esc(t('asKana')) + '</th><td>' + esc(r.kana) + '</td></tr>' +
     '<tr><th>' + esc(t('progress')) + '</th><td>' + (r.progress >= 1 && r.progress <= MAX_PROGRESS ? esc(progLabel(r.progress)) +
       (progDescOf(r.progress) ? '<br><span class="note">' + esc(progDescOf(r.progress)) + '</span>' : '') : r.progress) + '</td></tr></table>';
