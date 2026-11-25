@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>幽遊白書3 密碼產生器</title>
+<style>
+:root{--bg:#f7f7f5;--fg:#1d1d1f;--mut:#6b6b70;--card:#fff;--line:#d8d8dc;--acc:#2f6fd6;--accbg:#e8f0fd;--on:#ffe9a8;--onfg:#5a4300;--err:#c62828;--ok:#2e7d32;--onacc:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--fg:#ececf0;--mut:#9a9aa2;--card:#1f1f23;--line:#3a3a40;--acc:#7aa7ff;--accbg:#1d2a44;--on:#5a4a12;--onfg:#ffe9a8;--err:#ff7b7b;--ok:#7bd88f;--onacc:#10131a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141416;--fg:#ececf0;--mut:#9a9aa2;--card:#1f1f23;--line:#3a3a40;--acc:#7aa7ff;--accbg:#1d2a44;--on:#5a4a12;--onfg:#ffe9a8;--err:#ff7b7b;--ok:#7bd88f;--onacc:#10131a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Hiragino Sans","Noto Sans JP","Microsoft JhengHei",sans-serif}
+main{max-width:760px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+h1{font-size:1.25rem;margin:.2em 0 .1em;line-height:1.35}
+h2{font-size:1.05rem;margin:0 0 .6em}
+.lead{color:var(--mut);margin:.2em 0 1em;font-size:.93rem}
+.lang{display:flex;gap:4px;flex-shrink:0}
+.lang button{min-height:36px;padding:0 10px;font-size:.85rem}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0}
+label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:3px}
+select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:1rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
+button{min-height:44px;padding:0 16px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.party{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media (max-width:560px){.party{grid-template-columns:1fr 1fr}}
+.sub{font-size:.78rem;color:var(--mut)}
+.note{font-size:.8rem;color:var(--mut);margin:.5em 0 0}
+details{margin-top:12px}
+summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var(--acc)}
+.flag{display:flex;align-items:flex-start;gap:8px;margin:6px 0}
+.flag input{width:22px;height:22px;flex-shrink:0;margin-top:2px}
+.pw{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.pw.primary{border-color:var(--acc);border-width:2px}
+.pwhead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.pwhead h3{margin:0;font-size:1rem}
+.chars{display:flex;flex-wrap:wrap;gap:2px;margin:10px 0 4px;font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Noto Sans Mono",monospace;font-variant-numeric:slashed-zero}
+.c{display:flex;flex-direction:column;align-items:center;min-width:1.55em}
+.c b{font-size:2rem;line-height:1.15;font-weight:600;position:relative}
+.c.kana b{font-size:1.7rem;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif}
+.c.zero b::after{content:"";position:absolute;left:22%;right:22%;top:52%;border-top:2px solid currentColor;transform:rotate(-62deg)}
+.c i{font-style:normal;font-size:.62rem;color:var(--mut);white-space:nowrap}
+@media (max-width:480px){.c{min-width:1.15em}.c b{font-size:1.45rem}.c.kana b{font-size:1.3rem}.c i{font-size:.5rem}.gap{width:.35em}}
+.gap{width:.7em}
+.hint{font-size:.78rem;color:var(--mut)}
+.kb{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:10px;max-width:520px}
+.kb div{position:relative;text-align:center;border:1px solid var(--line);border-radius:5px;padding:4px 0;font-family:ui-monospace,Menlo,monospace;font-size:1rem;min-height:2em}
+.kb div.k5{margin-right:6px}
+.kb div.on{background:var(--on);color:var(--onfg);border-color:var(--onfg);font-weight:700}
+.kb div.blank{border-style:dashed;opacity:.45}
+.kb div sup{position:absolute;top:-2px;right:2px;font-size:.55rem;font-weight:400}
+.kb.kana div{font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row input{flex:1;min-width:0;flex-basis:180px}
+.res{margin-top:10px}
+.res table{border-collapse:collapse;width:100%;font-size:.95rem}
+.res td,.res th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+.err{color:var(--err)}
+.okc{color:var(--ok)}
+.copied{font-size:.85rem;color:var(--ok);margin-left:6px}
+footer{font-size:.8rem;color:var(--mut);text-align:center;margin-top:20px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<main>
+<header>
+  <div>
+    <h1 data-i18n="title"></h1>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="zh">繁中</button>
+    <button type="button" data-lang="ja">日本語</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+<p class="lead" data-i18n="lead"></p>
+
+<section id="gen">
+  <h2 data-i18n="genTitle"></h2>
+  <div class="grid2">
+    <div><label for="prog" data-i18n="progress"></label><select id="prog"></select></div>
+    <div><label for="setall" data-i18n="setAll"></label><select id="setall"></select></div>
+  </div>
+  <div class="party" id="party"></div>
+  <details id="adv">
+    <summary data-i18n="advanced"></summary>
+    <div id="flags"></div>
+    <p class="note" data-i18n="expNote"></p>
+    <div class="party" id="exps"></div>
+  </details>
+</section>
+
+<section id="out">
+  <h2 data-i18n="pwTitle"></h2>
+  <div id="pwcards"></div>
+  <p class="hint" data-i18n="confuse"></p>
+</section>
+
+<section id="dec">
+  <h2 data-i18n="decTitle"></h2>
+  <p class="note" data-i18n="decNote"></p>
+  <div class="row" style="margin-top:8px">
+    <input type="text" id="decin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="password">
+    <button type="button" class="pri" id="decbtn" data-i18n="decBtn"></button>
+  </div>
+  <div class="res" id="decout"></div>
+</section>
+
+<footer data-i18n="footer"></footer>
+</main>
+
+<script id="core">
+// Password algorithm, ported from the translation project's tools/password.py (read off the game's code:
+// encoder 02:$7CA7, decoder 0B:$7BCA). Pure functions; verify/crosscheck.js runs this block under node.
+var SYMBOLS = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghij';   // Traditional Chinese patch input screen
+var KANA = 'あいうえおはひふへほかきくけこまみむめもさしすせそやゆよわをたちつてとらりるれろなにぬねのん'; // original
+var KEY = [0x24, 0x0F, 0x1A, 0x04, 0x13, 0x02, 0x1B, 0x0B, 0x05, 0x1F, 0x20, 0x1C, 0x04, 0x10];
+var MAX_PROGRESS = 22;
+// level thresholds 0B:$7E8D: level = 1 + number of thresholds below EXP (EXP must exceed a threshold)
+var THRESHOLDS = [
+  [39, 129, 299, 649, 1199, 2099, 3399, 5299, 7199],
+  [19, 99, 149, 299, 999, 1499, 2199, 3399, 6199],
+  [49, 149, 249, 499, 1499, 1999, 2999, 4999, 6999],
+  [99, 249, 499, 999, 2099, 3299, 4599, 5999, 7499]];
+
+function minExp(member, level) { return level <= 1 ? 0 : THRESHOLDS[member][level - 2] + 1; }
+function levelOf(member, exp) {
+  var n = 1;
+  for (var j = 0; j < 9; j++) if (THRESHOLDS[member][j] < exp) n++;
+  return n;
+}
+function encodeValues(progress, flags, exp) {
+  if (!(progress >= 1 && progress <= MAX_PROGRESS)) throw new Error('progress');
+  if (!(flags >= 0 && flags <= 15)) throw new Error('flags');
+  var v = [], i, k, s = 0;
+  for (k = 0; k < 4; k++) {
+    var e = exp[k];
+    if (!(e >= 0 && e < 16384 && e === Math.floor(e))) throw new Error('exp');
+    v.push(e & 31, (e >> 5) & 31, e >> 10);
+  }
+  v.push(progress, flags);
+  for (i = 0; i < 14; i++) s += v[i];
+  s &= 0xFF;
+  for (k = 0; k < 4; k++) if ((s >> k) & 1) v[3 * k + 2] |= 0x10;
+  var out = [];
+  for (i = 0; i < 14; i++) {
+    var x = (v[i] >> 1) | ((v[i] & 1) << 4);
+    out.push((x + KEY[i]) % 46);
+  }
+  return out;   // 14 symbol values 0..45
+}
+function encode(progress, flags, exp) {
+  return encodeValues(progress, flags, exp).map(function (x) { return SYMBOLS[x]; }).join('');
+}
+function encodeKana(progress, flags, exp) {
+  return encodeValues(progress, flags, exp).map(function (x) { return KANA[x]; }).join('');
+}
+// text -> {values} or {error, pos}; accepts alphanumerics (case-sensitive), kana (hiragana or katakana),
+// full-width letters; spaces and - ・ · are ignored.
+function parseSymbols(text) {
+  var t = String(text).normalize ? String(text).normalize('NFKC') : String(text);
+  var vals = [], chars = Array.from(t);
+  for (var i = 0; i < chars.length; i++) {
+    var ch = chars[i];
+    if (/[\s\-・·]/.test(ch)) continue;
+    var cp = ch.codePointAt(0);
+    if (cp >= 0x30A1 && cp <= 0x30F6) ch = String.fromCodePoint(cp - 0x60);   // katakana -> hiragana
+    var idx = SYMBOLS.indexOf(ch);
+    if (idx < 0) idx = KANA.indexOf(ch);
+    if (idx < 0) return { error: 'badchar', pos: vals.length, ch: chars[i] };
+    vals.push(idx);
+  }
+  if (vals.length !== 14) return { error: 'length', len: vals.length };
+  return { values: vals };
+}
+function decodeValues(sym) {
+  var v = [], i, k;
+  for (i = 0; i < 14; i++) {
+    var x = ((sym[i] - KEY[i]) % 46 + 46) % 46;
+    if (x >= 32) return { error: 'range', pos: i };
+    v.push(((x << 1) & 31) | (x >> 4));
+  }
+  var check = 0;
+  for (k = 0; k < 4; k++) if (v[3 * k + 2] & 0x10) { check |= 1 << k; v[3 * k + 2] &= 0x0F; }
+  var s = 0;
+  for (i = 0; i < 14; i++) s += v[i];
+  if ((s & 0x0F) !== check) return { error: 'checksum' };
+  var exp = [];
+  for (k = 0; k < 4; k++) exp.push(v[3 * k] | (v[3 * k + 1] << 5) | (v[3 * k + 2] << 10));
+  return { exp: exp, progress: v[12], flags: v[13] };
+}
+function decode(text) {
+  var p = parseSymbols(text);
+  if (p.error) return p;
+  var r = decodeValues(p.values);
+  if (!r.error) {
+    r.alnum = p.values.map(function (x) { return SYMBOLS[x]; }).join('');
+    r.kana = p.values.map(function (x) { return KANA[x]; }).join('');
+  }
+  return r;
+}
+if (typeof module !== 'undefined') module.exports = { encode: encode, encodeKana: encodeKana, decode: decode,
+  decodeValues: decodeValues, parseSymbols: parseSymbols, minExp: minExp, levelOf: levelOf, SYMBOLS: SYMBOLS, KANA: KANA };
+</script>
+
+<script>
+var STR = {
+ zh: {
+  title: '幽遊白書 第3彈 魔界之扉　密碼產生器',
+  lead: '給繁體中文化版用，字盤是 0～9、A～Z、a～j；同時列出日文原版的假名寫法。',
+  genTitle: '產生密碼', progress: '進度', progressN: '進度 {n}', setAll: '四人等級全部設成', choose: '（選擇）',
+  level: '等級', levelN: '等級 {n}', levelVerifying: '等級對應驗證中',
+  advanced: '進階設定', expNote: '直接輸入經驗值（0～16383）；改了等級會自動填入該等級的最小經驗值。',
+  exp: '經驗值', flagN: '旗標 {n}', flagUnknown: '意義未知（研究中）',
+  pwTitle: '密碼', pwAlnum: '英數版（繁體中文化版）', pwKana: '假名版（日文原版）', copy: '複製', copied: '已複製',
+  kbTitle: '字盤位置', kbHint: '亮起的格子是密碼用到的字，右上小數字是它在密碼中的第幾個字。',
+  digit: '數字', upper: '大寫', lower: '小寫',
+  confuse: '易混字：0（中間有斜線）與英文 O、1 與 I 與 i、6 與 b、9 與 g、J 與 j。每個字下方小字註明數字／大寫／小寫。',
+  decTitle: '解讀密碼', decNote: '輸入 14 個字。英數大小寫有分別；也接受日文原版的假名（平假名或片假名），空白與連字號會略過。',
+  decBtn: '解讀',
+  errLength: '長度不對：讀到 {len} 個有效字，需要 14 個。',
+  errBadchar: '第 {pos} 個字「{ch}」不是字盤上的字。',
+  errRange: '第 {pos} 個字在這個位置不合法（遊戲會拒絕）。',
+  errChecksum: '檢查碼不符：14 個字都在合法範圍內，但組合對不上，遊戲會拒絕。通常是某個字抄錯，無法指出是哪一個。',
+  okValid: '這組密碼格式正確，遊戲會接受。',
+  warnProgress: '進度值 {n} 不在 1～22 之內：檢查碼雖然通過，但遊戲正常不會產生這種密碼，輸入後狀態可能異常。',
+  member: '角色', flags: '旗標', none: '無', asAlnum: '英數寫法', asKana: '假名寫法',
+  footer: '非官方、同好自製，不含遊戲 ROM。',
+  names: ['浦飯', '桑原', '藏馬', '飛影'], subs: ['', '', '', '']
+ },
+ ja: {
+  title: '幽☆遊☆白書 第3弾 魔界の扉　パスワードジェネレーター',
+  lead: 'ゲームボーイ版のパスワードを作成・解読します。オリジナル版のかな表記と、繁体字中国語化版の英数字表記を並べて表示します。',
+  genTitle: 'パスワード作成', progress: '進行度', progressN: '進行度 {n}', setAll: '4人のレベルをまとめて設定', choose: '（選択）',
+  level: 'レベル', levelN: 'レベル {n}', levelVerifying: 'レベルの対応は検証中です',
+  advanced: '詳細設定', expNote: '経験値（0～16383）を直接入力できます。レベルを変えると、そのレベルの最小経験値が入ります。',
+  exp: '経験値', flagN: 'フラグ {n}', flagUnknown: '意味は不明（調査中）',
+  pwTitle: 'パスワード', pwAlnum: '英数字版（繁体字中国語化版）', pwKana: 'かな版（オリジナル版）', copy: 'コピー', copied: 'コピーしました',
+  kbTitle: '文字盤の位置', kbHint: '色の付いたマスがパスワードに使う文字です。右上の小さい数字はパスワードの何文字目かを示します。',
+  digit: '数字', upper: '大文字', lower: '小文字',
+  confuse: '見間違えやすい文字：0（斜線入り）と O、1 と I と i、6 と b、9 と g、J と j。英数字版は各文字の下に数字／大文字／小文字を表示します。',
+  decTitle: 'パスワード解読', decNote: '14文字を入力してください。かな（ひらがな・カタカナ）と英数字のどちらも使えます。英字は大文字と小文字を区別します。空白とハイフンは無視します。',
+  decBtn: '解読',
+  errLength: '文字数が違います：有効な文字が {len} 文字です（14文字必要）。',
+  errBadchar: '{pos} 文字目「{ch}」は文字盤にない文字です。',
+  errRange: '{pos} 文字目はこの位置では使えない文字です（ゲームで弾かれます）。',
+  errChecksum: 'チェックサムが合いません。各文字は有効範囲内ですが組み合わせが合わず、ゲームで弾かれます。どこかの文字の写し間違いと思われますが、位置は特定できません。',
+  okValid: '正しい形式のパスワードです。ゲームで受け付けられます。',
+  warnProgress: '進行度の値 {n} が 1～22 の範囲外です。チェックサムは通りますが、ゲームが通常作らないパスワードのため、入力後に状態がおかしくなるおそれがあります。',
+  member: 'キャラクター', flags: 'フラグ', none: 'なし', asAlnum: '英数字表記', asKana: 'かな表記',
+  footer: '非公式のファン制作ツールです。ゲームの ROM は含みません。',
+  names: ['浦飯', '桑原', '蔵馬', '飛影'], subs: ['うらめし', 'くわばら', 'くらま', 'ひえい']
+ },
+ en: {
+  title: 'Yu Yu Hakusho 3: Makai no Tobira (Game Boy) — Password Generator',
+  lead: 'Makes and reads passwords. Shows both the kana form for the original Japanese game and the alphanumeric form for the Traditional Chinese fan translation (input board 0-9, A-Z, a-j).',
+  genTitle: 'Make a password', progress: 'Progress', progressN: 'Progress {n}', setAll: 'Set all four levels to', choose: '(choose)',
+  level: 'Level', levelN: 'Level {n}', levelVerifying: 'Level mapping is still being verified.',
+  advanced: 'Advanced', expNote: 'Type EXP directly (0-16383). Changing a level fills in the least EXP for that level.',
+  exp: 'EXP', flagN: 'Flag {n}', flagUnknown: 'Meaning unknown (under research)',
+  pwTitle: 'Password', pwAlnum: 'Alphanumeric (Chinese translation)', pwKana: 'Kana (original Japanese)', copy: 'Copy', copied: 'Copied',
+  kbTitle: 'Where the characters are', kbHint: 'Highlighted cells are used by the password; the small number is the position in the password.',
+  digit: 'digit', upper: 'upper', lower: 'lower',
+  confuse: 'Easily confused: 0 (slashed) vs O, 1 vs I vs i, 6 vs b, 9 vs g, J vs j. Each alphanumeric character is labelled digit / upper / lower.',
+  decTitle: 'Read a password', decNote: 'Enter 14 characters: alphanumeric (case-sensitive) or kana (hiragana or katakana). Spaces and hyphens are ignored.',
+  decBtn: 'Read',
+  errLength: 'Wrong length: {len} valid characters found, 14 needed.',
+  errBadchar: 'Character {pos} "{ch}" is not on the input board.',
+  errRange: 'Character {pos} is not allowed in that position (the game rejects it).',
+  errChecksum: 'Checksum mismatch: every character is in range, but they do not add up, so the game rejects it. Usually one character was copied wrong; which one cannot be told.',
+  okValid: 'Valid password; the game accepts it.',
+  warnProgress: 'Progress value {n} is outside 1-22. The checksum passes, but the game never makes such a password and the state after entering it may be broken.',
+  member: 'Character', flags: 'Flags', none: 'none', asAlnum: 'Alphanumeric', asKana: 'Kana',
+  footer: 'Unofficial fan-made tool. Contains no game ROM.',
+  names: ['Yusuke', 'Kuwabara', 'Kurama', 'Hiei'], subs: ['', '', '', '']
+ }
+};
+// progress names: to be filled in later (one entry per progress step, per language)
+var PROGRESS_NAMES = [];
+for (var _n = 1; _n <= MAX_PROGRESS; _n++) PROGRESS_NAMES.push({ n: _n, zh: '', ja: '', en: '' });
+
+var lang = 'zh';
+var state = { progress: 1, flags: 0, exp: [0, 0, 0, 0] };
+function $(id) { return document.getElementById(id); }
+function t(key, vars) {
+  var s = STR[lang][key];
+  if (s === undefined) s = STR.zh[key];
+  if (vars) for (var k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+function pickLang() {
+  try { var s = localStorage.getItem('yyh3pw.lang'); if (s && STR[s]) return s; } catch (e) {}
+  var nl = (navigator.language || '').toLowerCase();
+  if (nl.indexOf('ja') === 0) return 'ja';
+  if (nl.indexOf('zh') === 0) return 'zh';
+  if (nl) return 'en';
+  return 'zh';
+}
+function setLang(l) {
+  lang = l;
+  try { localStorage.setItem('yyh3pw.lang', l); } catch (e) {}
+  document.documentElement.lang = { zh: 'zh-Hant-TW', ja: 'ja', en: 'en' }[l];
+  document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
+  document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
+  buildControls();
+  render();
+  if ($('decin').value.trim()) runDecode();
+}
+
+function buildControls() {
+  var prog = $('prog'), i, k;
+  prog.innerHTML = '';
+  PROGRESS_NAMES.forEach(function (p) {
+    var o = document.createElement('option');
+    o.value = p.n;
+    o.textContent = t('progressN', { n: p.n }) + (p[lang] ? ' — ' + p[lang] : '');
+    prog.appendChild(o);
+  });
+  prog.value = state.progress;
+  var sa = $('setall');
+  sa.innerHTML = '<option value="">' + esc(t('choose')) + '</option>';
+  for (i = 1; i <= 10; i++) sa.innerHTML += '<option value="' + i + '">' + esc(t('levelN', { n: i })) + '</option>';
+  var party = $('party'), exps = $('exps');
+  party.innerHTML = ''; exps.innerHTML = '';
+  for (k = 0; k < 4; k++) {
+    var nm = STR[lang].names[k], sub = STR[lang].subs[k];
+    var d = document.createElement('div');
+    var opts = '';
+    for (i = 1; i <= 10; i++) opts += '<option value="' + i + '">' + i + '</option>';
+    d.innerHTML = '<label for="lv' + k + '">' + esc(nm) + (sub ? ' <span class="sub">' + esc(sub) + '</span>' : '') +
+      ' · ' + esc(t('level')) + '</label><select id="lv' + k + '" data-k="' + k + '">' + opts + '</select>';
+    party.appendChild(d);
+    var e = document.createElement('div');
+    e.innerHTML = '<label for="ex' + k + '">' + esc(nm) + ' · ' + esc(t('exp')) + '</label>' +
+      '<input type="number" inputmode="numeric" min="0" max="16383" id="ex' + k + '" data-k="' + k + '">';
+    exps.appendChild(e);
+  }
+  var fl = $('flags');
+  fl.innerHTML = '';
+  for (i = 0; i < 4; i++) {
+    var f = document.createElement('div');
+    f.className = 'flag';
+    f.innerHTML = '<input type="checkbox" id="fl' + i + '" data-bit="' + i + '"' + ((state.flags >> i) & 1 ? ' checked' : '') +
+      '><label for="fl' + i + '" style="color:inherit;margin:0">' + esc(t('flagN', { n: i + 1 })) +
+      ' <span class="sub">' + esc(t('flagUnknown')) + '</span></label>';
+    fl.appendChild(f);
+  }
+  syncInputs();
+}
+function syncInputs() {
+  for (var k = 0; k < 4; k++) {
+    $('lv' + k).value = levelOf(k, state.exp[k]);
+    if (document.activeElement !== $('ex' + k)) $('ex' + k).value = state.exp[k];
+  }
+}
+
+function charCell(ch, kana) {
+  var cls = 'c' + (kana ? ' kana' : '') + (ch === '0' && !kana ? ' zero' : '');
+  var lab = '';
+  if (!kana) lab = /[0-9]/.test(ch) ? t('digit') : (/[A-Z]/.test(ch) ? t('upper') : t('lower'));
+  return '<span class="' + cls + '"><b>' + esc(ch) + '</b>' + (kana ? '' : '<i>' + esc(lab) + '</i>') + '</span>';
+}
+function keyboard(pw, kana) {
+  var set = kana ? KANA : SYMBOLS, pos = {}, i, html = '';
+  Array.from(pw).forEach(function (ch, j) { (pos[ch] = pos[ch] || []).push(j + 1); });
+  for (i = 0; i < 50; i++) {
+    var ch = set[i], c5 = (i % 10 === 4) ? ' k5' : '';
+    if (ch === undefined) { html += '<div class="blank' + c5 + '"></div>'; continue; }
+    var on = pos[ch];
+    html += '<div class="' + (on ? 'on' : '') + c5 + '">' + esc(ch) + (on ? '<sup>' + on.join(',') + '</sup>' : '') + '</div>';
+  }
+  return '<div class="kb' + (kana ? ' kana' : '') + '">' + html + '</div>';
+}
+function card(id, title, pw, kana, primary) {
+  var chars = '';
+  Array.from(pw).forEach(function (ch, j) {
+    if (j === 5 || j === 10) chars += '<span class="gap"></span>';
+    chars += charCell(ch, kana);
+  });
+  return '<div class="pw' + (primary ? ' primary' : '') + '"><div class="pwhead"><h3>' + esc(title) + '</h3>' +
+    '<span><button type="button" class="' + (primary ? 'pri' : '') + '" data-copy="' + esc(pw) + '">' + esc(t('copy')) +
+    '</button><span class="copied" id="cp' + id + '" hidden>' + esc(t('copied')) + '</span></span></div>' +
+    '<div class="chars" aria-label="' + esc(pw) + '">' + chars + '</div>' +
+    '<details' + (primary ? ' open' : '') + '><summary>' + esc(t('kbTitle')) + '</summary><p class="note">' + esc(t('kbHint')) +
+    '</p>' + keyboard(pw, kana) + '</details></div>';
+}
+function render() {
+  var a = encode(state.progress, state.flags, state.exp), kn = encodeKana(state.progress, state.flags, state.exp);
+  var alnumFirst = lang === 'zh';
+  var ca = card('a', t('pwAlnum'), a, false, alnumFirst), ck = card('k', t('pwKana'), kn, true, !alnumFirst);
+  $('pwcards').innerHTML = alnumFirst ? ca + ck : ck + ca;
+}
+
+function copyText(s, btn) {
+  function done() {
+    var m = btn.nextElementSibling; if (!m) return;
+    m.hidden = false; setTimeout(function () { m.hidden = true; }, 1500);
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = s; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  try {
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(s).then(done, fallback);
+    else fallback();
+  } catch (e) { fallback(); }
+}
+
+function runDecode() {
+  var r = decode($('decin').value), out = $('decout');
+  if (r.error) {
+    var msg = r.error === 'length' ? t('errLength', { len: r.len }) :
+      r.error === 'badchar' ? t('errBadchar', { pos: r.pos + 1, ch: r.ch }) :
+      r.error === 'range' ? t('errRange', { pos: r.pos + 1 }) : t('errChecksum');
+    out.innerHTML = '<p class="err">' + esc(msg) + '</p>';
+    return;
+  }
+  var h = '<p class="okc">' + esc(t('okValid')) + '</p>';
+  if (r.progress < 1 || r.progress > MAX_PROGRESS) h += '<p class="err">' + esc(t('warnProgress', { n: r.progress })) + '</p>';
+  h += '<table><tr><th>' + esc(t('asAlnum')) + '</th><td style="font-family:ui-monospace,Menlo,monospace">' + esc(r.alnum) + '</td></tr>' +
+    '<tr><th>' + esc(t('asKana')) + '</th><td>' + esc(r.kana) + '</td></tr>' +
+    '<tr><th>' + esc(t('progress')) + '</th><td>' + r.progress + '</td></tr></table>';
+  h += '<table style="margin-top:8px"><tr><th>' + esc(t('member')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('exp')) + '</th></tr>';
+  for (var k = 0; k < 4; k++) h += '<tr><td>' + esc(STR[lang].names[k]) + '</td><td>' + levelOf(k, r.exp[k]) + '</td><td>' + r.exp[k] + '</td></tr>';
+  var fl = [];
+  for (var i = 0; i < 4; i++) if ((r.flags >> i) & 1) fl.push(t('flagN', { n: i + 1 }));
+  var cjk = lang !== 'en';
+  h += '</table><p>' + esc(t('flags')) + (cjk ? '：' : ': ') + esc(fl.length ? fl.join(cjk ? '、' : ', ') : t('none')) + '</p>';
+  out.innerHTML = h;
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
+  $('prog').addEventListener('change', function () { state.progress = +this.value; render(); });
+  $('setall').addEventListener('change', function () {
+    var n = +this.value; if (!n) return;
+    for (var k = 0; k < 4; k++) state.exp[k] = minExp(k, n);
+    this.value = ''; syncInputs(); render();
+  });
+  $('party').addEventListener('change', function (e) {
+    var k = +e.target.dataset.k; state.exp[k] = minExp(k, +e.target.value); syncInputs(); render();
+  });
+  $('exps').addEventListener('input', function (e) {
+    var k = +e.target.dataset.k, v = Math.floor(Number(e.target.value));
+    if (!(v >= 0)) v = 0; if (v > 16383) v = 16383;
+    state.exp[k] = v; syncInputs(); render();
+  });
+  $('flags').addEventListener('change', function (e) {
+    var b = +e.target.dataset.bit; state.flags = e.target.checked ? state.flags | (1 << b) : state.flags & ~(1 << b); render();
+  });
+  $('pwcards').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-copy]'); if (b) copyText(b.dataset.copy, b);
+  });
+  $('decbtn').addEventListener('click', runDecode);
+  $('decin').addEventListener('keydown', function (e) { if (e.key === 'Enter') runDecode(); });
+  setLang(pickLang());
+});
+</script>
+
+</body>
+</html>
