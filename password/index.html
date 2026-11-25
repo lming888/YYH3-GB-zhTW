@@ -4,14 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>幽遊白書3 密碼產生器</title>
+<title>幽遊白書 第3彈 魔界之扉　密碼產生器</title>
 <style>
-:root{--bg:#f7f7f5;--fg:#1d1d1f;--mut:#6b6b70;--card:#fff;--line:#d8d8dc;--acc:#2f6fd6;--accbg:#e8f0fd;--on:#ffe9a8;--onfg:#5a4300;--err:#c62828;--ok:#2e7d32;--onacc:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141416;--fg:#ececf0;--mut:#9a9aa2;--card:#1f1f23;--line:#3a3a40;--acc:#7aa7ff;--accbg:#1d2a44;--on:#5a4a12;--onfg:#ffe9a8;--err:#ff7b7b;--ok:#7bd88f;--onacc:#10131a;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#141416;--fg:#ececf0;--mut:#9a9aa2;--card:#1f1f23;--line:#3a3a40;--acc:#7aa7ff;--accbg:#1d2a44;--on:#5a4a12;--onfg:#ffe9a8;--err:#ff7b7b;--ok:#7bd88f;--onacc:#10131a;color-scheme:dark}
+:root{--bg:#f7f7f5;--fg:#1d1d1f;--mut:#6b6b70;--card:#fff;--line:#d8d8dc;--acc:#2f6fd6;--accbg:#e8f0fd;--on:#ffe9a8;--onfg:#5a4300;--err:#c62828;--ok:#2e7d32}
+@media (prefers-color-scheme:dark){:root{--bg:#141416;--fg:#ececf0;--mut:#9a9aa2;--card:#1f1f23;--line:#3a3a40;--acc:#7aa7ff;--accbg:#1d2a44;--on:#5a4a12;--onfg:#ffe9a8;--err:#ff7b7b;--ok:#7bd88f}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"PingFang TC","Noto Sans TC","Hiragino Sans","Noto Sans JP","Microsoft JhengHei",sans-serif}
-main{max-width:760px;margin:0 auto;padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:760px;margin:0 auto;padding:12px 14px 40px}
 header{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
 h1{font-size:1.25rem;margin:.2em 0 .1em;line-height:1.35}
 h2{font-size:1.05rem;margin:0 0 .6em}
@@ -22,7 +21,7 @@ section{background:var(--card);border:1px solid var(--line);border-radius:10px;p
 label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:3px}
 select,input[type=text],input[type=number]{width:100%;min-height:44px;font-size:1rem;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg)}
 button{min-height:44px;padding:0 16px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);cursor:pointer}
-button.pri{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 button[aria-pressed=true]{background:var(--accbg);border-color:var(--acc);color:var(--acc);font-weight:600}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .party{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
@@ -54,7 +53,7 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var
 .kb div sup{position:absolute;top:-2px;right:2px;font-size:.55rem;font-weight:400}
 .kb.kana div{font-family:"Hiragino Sans","Noto Sans JP",sans-serif}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.row input{flex:1;min-width:0;flex-basis:180px}
+.row input{flex:1;min-width:200px}
 .res{margin-top:10px}
 .res table{border-collapse:collapse;width:100%;font-size:.95rem}
 .res td,.res th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
@@ -62,11 +61,9 @@ summary{cursor:pointer;min-height:36px;display:flex;align-items:center;color:var
 .okc{color:var(--ok)}
 .copied{font-size:.85rem;color:var(--ok);margin-left:6px}
 footer{font-size:.8rem;color:var(--mut);text-align:center;margin-top:20px}
-button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
 </head>
 <body>
-
 <main>
 <header>
   <div>
@@ -83,13 +80,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visi
 <section id="gen">
   <h2 data-i18n="genTitle"></h2>
   <div class="grid2">
-    <div><label for="prog" data-i18n="progress"></label><select id="prog"></select></div>
+    <div><label for="prog" data-i18n="progress"></label><select id="prog"></select><p class="note" id="progdesc" aria-live="polite"></p></div>
     <div><label for="setall" data-i18n="setAll"></label><select id="setall"></select></div>
   </div>
   <div class="party" id="party"></div>
   <details id="adv">
     <summary data-i18n="advanced"></summary>
     <div id="flags"></div>
+    <p class="note" data-i18n="flagNote"></p>
     <p class="note" data-i18n="expNote"></p>
     <div class="party" id="exps"></div>
   </details>
@@ -214,9 +212,15 @@ var STR = {
   title: '幽遊白書 第3彈 魔界之扉　密碼產生器',
   lead: '給繁體中文化版用，字盤是 0～9、A～Z、a～j；同時列出日文原版的假名寫法。',
   genTitle: '產生密碼', progress: '進度', progressN: '進度 {n}', setAll: '四人等級全部設成', choose: '（選擇）',
-  level: '等級', levelN: '等級 {n}', levelVerifying: '等級對應驗證中',
+  level: '等級', levelN: '等級 {n}',
   advanced: '進階設定', expNote: '直接輸入經驗值（0～16383）；改了等級會自動填入該等級的最小經驗值。',
-  exp: '經驗值', flagN: '旗標 {n}', flagUnknown: '意義未知（研究中）',
+  exp: '經驗值', flagN: '旗標 {n}',
+  flagDesc: ['在城鎮的遊戲屋玩過小遊戲', '在區域 5 的遊戲屋玩過小遊戲（推測）', '在區域 8 的遊戲屋（比腕力）玩過小遊戲（推測）',
+    '在區域 13 的遊戲屋（鐵鎚）玩過小遊戲（推測）'],
+  flagNote: '旗標只記錄「玩過」；勾或不勾對劇情與過關有沒有影響，目前不知道。',
+  progNames: {"1": "自家：遊戲開始", "2": "進入學校（皿屋敷中學）", "3": "學校頂樓打倒桑原", "4": "城鎮：有人來找浦飯", "5": "打倒城戶", "6": "桑原入隊", "7": "藏馬入隊", "8": "飛影入隊", "9": "打倒柳澤", "10": "在幻海那裡聽完說明", "11": "打倒室田", "13": "打倒御手洗", "15": "蟲寄市：御手洗戰後的事件", "20": "打倒刃霧", "22": "打倒卷原"},
+  progDesc: {"1": "新遊戲一開始就有的狀態（自家，開場之前）。接下來：出門去學校。", "2": "第一次走進學校這一關。螢子會說桑原在頂樓等你（3/29）。接下來：上頂樓跟桑原單挑。", "3": "在學校頂樓單挑打贏桑原之後（3/1、3/4）。接下來：回城鎮，會有人來找浦飯。", "4": "回城鎮時有人說「你是浦飯先生吧，能請你跟我來一下嗎」「我們在樓上等你…」（5/52、5/54）。接下來：跟去下一關，對手是城戶（3/5）。", "5": "打倒下一關的頭目城戶之後（讀碼：該關結束時依頭目旗標設這一格；頭目是城戶出自專案的寫記憶體實跑）。", "6": "「桑原」成為夥伴了（3/8）；四人選擇名單出現桑原（實跑）。", "7": "「藏馬」成為夥伴了（3/9、3/10）；四人選擇名單出現藏馬（實跑）。", "8": "城鎮事件「飛影」成為夥伴了（5/56）；四人選擇名單出現飛影（實跑）。", "9": "打倒柳澤（阿柳）那一關之後（讀碼）。接下來：到幻海那裡（城鎮西邊往北的區域）聽說明（實跑：這個進度走到那裡會觸發）。", "10": "在幻海那裡聽完說明（9/1～9/4：魔境隧道、去蟲寄市要出門往北）。之後同一處的遊戲大叔可以玩小遊戲（9/5）。接下來：去蟲寄市。", "11": "在蟲寄市打倒能讀心的室田那一關之後（讀碼；3/14、10/36）。", "13": "打倒御手洗那一關之後（讀碼；3/19「液態生物」）。", "15": "打倒御手洗之後，蟲寄市的劇情事件（讀碼：只在蟲寄市這一區的事件程式裡設）；事件內容未查明。", "20": "打倒刃霧那一關之後（讀碼；頭目所在關卡出自專案的寫記憶體實跑）。", "22": "打倒第 28 關的頭目卷原之後（讀碼）。"},
+  likelyMark: "（推測）", progSep: "｜",
   pwTitle: '密碼', pwAlnum: '英數版（繁體中文化版）', pwKana: '假名版（日文原版）', copy: '複製', copied: '已複製',
   kbTitle: '字盤位置', kbHint: '亮起的格子是密碼用到的字，右上小數字是它在密碼中的第幾個字。',
   digit: '數字', upper: '大寫', lower: '小寫',
@@ -237,9 +241,15 @@ var STR = {
   title: '幽☆遊☆白書 第3弾 魔界の扉　パスワードジェネレーター',
   lead: 'ゲームボーイ版のパスワードを作成・解読します。オリジナル版のかな表記と、繁体字中国語化版の英数字表記を並べて表示します。',
   genTitle: 'パスワード作成', progress: '進行度', progressN: '進行度 {n}', setAll: '4人のレベルをまとめて設定', choose: '（選択）',
-  level: 'レベル', levelN: 'レベル {n}', levelVerifying: 'レベルの対応は検証中です',
+  level: 'レベル', levelN: 'レベル {n}',
   advanced: '詳細設定', expNote: '経験値（0～16383）を直接入力できます。レベルを変えると、そのレベルの最小経験値が入ります。',
-  exp: '経験値', flagN: 'フラグ {n}', flagUnknown: '意味は不明（調査中）',
+  exp: '経験値', flagN: 'フラグ {n}',
+  flagDesc: ['町のゲーム屋でミニゲームを遊んだ', 'エリア 5 のゲーム屋でミニゲームを遊んだ（推測）', 'エリア 8 のゲーム屋（腕相撲）でミニゲームを遊んだ（推測）',
+    'エリア 13 のゲーム屋（ハンマー）でミニゲームを遊んだ（推測）'],
+  flagNote: 'フラグは「遊んだかどうか」の記録です。オン・オフでストーリーや攻略に影響があるかは分かっていません。',
+  progNames: {"1": "自宅：ゲーム開始", "2": "皿屋敷中学に入る", "3": "屋上でくわばらに勝つ", "4": "町で呼び出される", "5": "きどを倒す", "6": "くわばらが仲間に", "7": "くらまが仲間に", "8": "ひえいが仲間に", "9": "ヤナを倒す", "10": "げんかいの話を聞く", "11": "むろたを倒す", "13": "みたらいを倒す", "15": "虫寄市：みたらい戦後のイベント", "20": "はぎりを倒す", "22": "まきはらを倒す"},
+  progDesc: {"1": "ニューゲーム直後の状態（自宅、オープニング前）。次は学校へ。", "2": "学校のステージに初めて入った。螢子が「くわばらが屋上で待っている」と言う。次は屋上でくわばらとタイマン。", "3": "学校の屋上でくわばらに勝った後。次は町へ戻ると呼び出される。", "4": "町で「浦飯さんですね、ちょっと来てもらえますか」と呼ばれる。次のステージの相手はきど。", "5": "次のステージのボス・きどを倒した後（コード解析）。", "6": "くわばらが仲間になった（PLAYER SELECTに表示：実機検証）。", "7": "くらまが仲間になった（PLAYER SELECTに表示：実機検証）。", "8": "町のイベントでひえいが仲間になった（PLAYER SELECTに表示：実機検証）。", "9": "ヤナのステージをクリアした後（コード解析）。次はげんかいの所（町の西から北）で話を聞く。", "10": "げんかいの話（魔境トンネル、虫寄市は北へ）を聞いた後。同じ場所のゲームおじさんでミニゲームができる。次は虫寄市へ。", "11": "虫寄市で心を読むむろたのステージをクリアした後（コード解析）。", "13": "みたらいのステージをクリアした後（コード解析）。", "15": "みたらい戦後の虫寄市でのイベント（コード解析、内容は未確認）。", "20": "はぎりのステージをクリアした後（コード解析）。", "22": "まきはらのステージ（第28ステージ）をクリアした後（コード解析）。"},
+  likelyMark: "（推定）", progSep: "｜",
   pwTitle: 'パスワード', pwAlnum: '英数字版（繁体字中国語化版）', pwKana: 'かな版（オリジナル版）', copy: 'コピー', copied: 'コピーしました',
   kbTitle: '文字盤の位置', kbHint: '色の付いたマスがパスワードに使う文字です。右上の小さい数字はパスワードの何文字目かを示します。',
   digit: '数字', upper: '大文字', lower: '小文字',
@@ -260,9 +270,15 @@ var STR = {
   title: 'Yu Yu Hakusho 3: Makai no Tobira (Game Boy) — Password Generator',
   lead: 'Makes and reads passwords. Shows both the kana form for the original Japanese game and the alphanumeric form for the Traditional Chinese fan translation (input board 0-9, A-Z, a-j).',
   genTitle: 'Make a password', progress: 'Progress', progressN: 'Progress {n}', setAll: 'Set all four levels to', choose: '(choose)',
-  level: 'Level', levelN: 'Level {n}', levelVerifying: 'Level mapping is still being verified.',
+  level: 'Level', levelN: 'Level {n}',
   advanced: 'Advanced', expNote: 'Type EXP directly (0-16383). Changing a level fills in the least EXP for that level.',
-  exp: 'EXP', flagN: 'Flag {n}', flagUnknown: 'Meaning unknown (under research)',
+  exp: 'EXP', flagN: 'Flag {n}',
+  flagDesc: ['Played a minigame at the town game house', 'Played a minigame at the area 5 game house (presumed)',
+    'Played a minigame at the area 8 game house (arm wrestling) (presumed)', 'Played a minigame at the area 13 game house (hammer) (presumed)'],
+  flagNote: 'The flags only record "played". Whether they change the story or progress is not known.',
+  progNames: {"1": "Home: game start", "2": "Entered Sarayashiki Junior High", "3": "Beat Kuwabara on the school roof", "4": "Summoned in town", "5": "Kido defeated", "6": "Kuwabara joins", "7": "Kurama joins", "8": "Hiei joins", "9": "Yanagisawa defeated", "10": "Heard Genkai's briefing", "11": "Murota defeated", "13": "Mitarai defeated", "15": "Mushiyori City: event after Mitarai", "20": "Hagiri defeated", "22": "Makihara defeated"},
+  progDesc: {"1": "Right after a new game (at home, before the opening). Next: go to school.", "2": "First entered the school stage. Keiko says Kuwabara is waiting on the roof. Next: fight him there.", "3": "After beating Kuwabara on the school roof. Next: back in town someone comes for Urameshi.", "4": "In town someone asks Urameshi to follow (lines 5/52, 5/54). Next stage: Kido.", "5": "After the next stage boss, Kido (from the code).", "6": "Kuwabara joins the party (shown on PLAYER SELECT, tested in the game).", "7": "Kurama joins the party (shown on PLAYER SELECT, tested in the game).", "8": "Hiei joins in a town event (shown on PLAYER SELECT, tested in the game).", "9": "After Yanagisawa's stage (from the code). Next: Genkai's place (west of town, then north) for a briefing.", "10": "After Genkai's briefing (the Makyo Tunnel; Mushiyori City is to the north). The game man there now offers mini-games. Next: Mushiyori City.", "11": "After the stage of Murota, the mind reader in Mushiyori City (from the code).", "13": "After Mitarai's stage (from the code).", "15": "A story event in Mushiyori City after Mitarai (from the code; its content is not checked).", "20": "After Hagiri's stage (from the code).", "22": "After Makihara's stage, stage 28 (from the code)."},
+  likelyMark: " (likely)", progSep: " | ",
   pwTitle: 'Password', pwAlnum: 'Alphanumeric (Chinese translation)', pwKana: 'Kana (original Japanese)', copy: 'Copy', copied: 'Copied',
   kbTitle: 'Where the characters are', kbHint: 'Highlighted cells are used by the password; the small number is the position in the password.',
   digit: 'digit', upper: 'upper', lower: 'lower',
@@ -280,9 +296,20 @@ var STR = {
   names: ['Yusuke', 'Kuwabara', 'Kurama', 'Hiei'], subs: ['', '', '', '']
  }
 };
-// progress names: to be filled in later (one entry per progress step, per language)
+// progress names, one entry per progress step and language; only steps with evidence are named
+// (verify/progress_names.md): 'c' = confirmed (code + run), 'l' = likely (one signal, shown with likelyMark);
+// the rest have no name and show as "Progress N"
+var PROGRESS_LEVEL = {"1": "c", "2": "c", "3": "c", "4": "c", "5": "l", "6": "c", "7": "c", "8": "c", "9": "l", "10": "c", "11": "l", "13": "l", "15": "l", "20": "l", "22": "l"};
 var PROGRESS_NAMES = [];
-for (var _n = 1; _n <= MAX_PROGRESS; _n++) PROGRESS_NAMES.push({ n: _n, zh: '', ja: '', en: '' });
+for (var _n = 1; _n <= MAX_PROGRESS; _n++)
+  PROGRESS_NAMES.push({ n: _n, zh: STR.zh.progNames[_n] || '', ja: STR.ja.progNames[_n] || '', en: STR.en.progNames[_n] || '' });
+// "Progress N｜name" (likely names marked), and the longer description ('' when not named)
+function progLabel(n) {
+  var p = PROGRESS_NAMES[n - 1], s = t('progressN', { n: n });
+  if (!p || !p[lang]) return s;
+  return s + t('progSep') + p[lang] + (PROGRESS_LEVEL[n] === 'l' ? t('likelyMark') : '');
+}
+function progDescOf(n) { return (n >= 1 && n <= MAX_PROGRESS && STR[lang].progDesc[n]) || ''; }
 
 var lang = 'zh';
 var state = { progress: 1, flags: 0, exp: [0, 0, 0, 0] };
@@ -307,6 +334,7 @@ function setLang(l) {
   lang = l;
   try { localStorage.setItem('yyh3pw.lang', l); } catch (e) {}
   document.documentElement.lang = { zh: 'zh-Hant-TW', ja: 'ja', en: 'en' }[l];
+  document.title = t('title');
   document.querySelectorAll('[data-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.lang === l)); });
   document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.dataset.i18n); });
   buildControls();
@@ -314,16 +342,18 @@ function setLang(l) {
   if ($('decin').value.trim()) runDecode();
 }
 
+function showProgDesc() { $('progdesc').textContent = progDescOf(state.progress); }
 function buildControls() {
   var prog = $('prog'), i, k;
   prog.innerHTML = '';
   PROGRESS_NAMES.forEach(function (p) {
     var o = document.createElement('option');
     o.value = p.n;
-    o.textContent = t('progressN', { n: p.n }) + (p[lang] ? ' — ' + p[lang] : '');
+    o.textContent = progLabel(p.n);
     prog.appendChild(o);
   });
   prog.value = state.progress;
+  showProgDesc();
   var sa = $('setall');
   sa.innerHTML = '<option value="">' + esc(t('choose')) + '</option>';
   for (i = 1; i <= 10; i++) sa.innerHTML += '<option value="' + i + '">' + esc(t('levelN', { n: i })) + '</option>';
@@ -349,7 +379,7 @@ function buildControls() {
     f.className = 'flag';
     f.innerHTML = '<input type="checkbox" id="fl' + i + '" data-bit="' + i + '"' + ((state.flags >> i) & 1 ? ' checked' : '') +
       '><label for="fl' + i + '" style="color:inherit;margin:0">' + esc(t('flagN', { n: i + 1 })) +
-      ' <span class="sub">' + esc(t('flagUnknown')) + '</span></label>';
+      ' <span class="sub">' + esc(STR[lang].flagDesc[i]) + '</span></label>';
     fl.appendChild(f);
   }
   syncInputs();
@@ -429,7 +459,8 @@ function runDecode() {
   if (r.progress < 1 || r.progress > MAX_PROGRESS) h += '<p class="err">' + esc(t('warnProgress', { n: r.progress })) + '</p>';
   h += '<table><tr><th>' + esc(t('asAlnum')) + '</th><td style="font-family:ui-monospace,Menlo,monospace">' + esc(r.alnum) + '</td></tr>' +
     '<tr><th>' + esc(t('asKana')) + '</th><td>' + esc(r.kana) + '</td></tr>' +
-    '<tr><th>' + esc(t('progress')) + '</th><td>' + r.progress + '</td></tr></table>';
+    '<tr><th>' + esc(t('progress')) + '</th><td>' + (r.progress >= 1 && r.progress <= MAX_PROGRESS ? esc(progLabel(r.progress)) +
+      (progDescOf(r.progress) ? '<br><span class="note">' + esc(progDescOf(r.progress)) + '</span>' : '') : r.progress) + '</td></tr></table>';
   h += '<table style="margin-top:8px"><tr><th>' + esc(t('member')) + '</th><th>' + esc(t('level')) + '</th><th>' + esc(t('exp')) + '</th></tr>';
   for (var k = 0; k < 4; k++) h += '<tr><td>' + esc(STR[lang].names[k]) + '</td><td>' + levelOf(k, r.exp[k]) + '</td><td>' + r.exp[k] + '</td></tr>';
   var fl = [];
@@ -441,7 +472,7 @@ function runDecode() {
 
 document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('[data-lang]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.lang); }); });
-  $('prog').addEventListener('change', function () { state.progress = +this.value; render(); });
+  $('prog').addEventListener('change', function () { state.progress = +this.value; showProgDesc(); render(); });
   $('setall').addEventListener('change', function () {
     var n = +this.value; if (!n) return;
     for (var k = 0; k < 4; k++) state.exp[k] = minExp(k, n);
@@ -466,6 +497,5 @@ document.addEventListener('DOMContentLoaded', function () {
   setLang(pickLang());
 });
 </script>
-
 </body>
 </html>
